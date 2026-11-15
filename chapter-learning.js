@@ -1,18 +1,21 @@
 
 /* =========================================================
    STUDYVERSE AI — CHAPTER LEARNING SYSTEM
-   Version 3.0
+   Version 4.0
 
    FEATURES
    1. Supabase chapter resources
    2. Video lessons
    3. Study notes with local read tracking
    4. Formula revision with local tracking
-   5. PYQ options can be changed before submission
-   6. Check Answer button
-   7. Instant correct / incorrect feedback
-   8. Correct answer and explanation display
-   9. Local progress without requiring login
+   5. PYQ answer selection and checking
+   6. Instant correct / incorrect feedback
+   7. Correct answer and explanation display
+   8. Local progress without requiring login
+   9. Student activity session tracking
+   10. Lesson completion activity events
+   11. Notes and formula activity events
+   12. PYQ performance activity events
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -78,7 +81,64 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 3. PAGE ELEMENTS
+    // 3. STUDENT ACTIVITY TRACKER HELPERS
+    // -----------------------------------------------------
+
+    function recordActivityEvent(eventData) {
+        if (!window.StudyverseActivity) return;
+
+        try {
+            const result =
+                window.StudyverseActivity.recordEvent(eventData);
+
+            if (result && typeof result.catch === "function") {
+                result.catch(function (error) {
+                    console.warn(
+                        "STUDYVERSE AI: Activity event could not be saved.",
+                        error
+                    );
+                });
+            }
+        } catch (error) {
+            console.warn(
+                "STUDYVERSE AI: Activity tracking error.",
+                error
+            );
+        }
+    }
+
+    async function startChapterActivity() {
+        if (!window.StudyverseActivity) {
+            console.warn(
+                "STUDYVERSE AI: Activity tracker is not loaded."
+            );
+            return;
+        }
+
+        try {
+            await window.StudyverseActivity.start({
+                activityType: "chapter_learning",
+                entityType: "chapter",
+                entityId: chapterId,
+                metadata: {
+                    page: "chapter-learning",
+                    source: "chapter_learning_system"
+                }
+            });
+
+            console.log(
+                "STUDYVERSE AI: Chapter activity session started."
+            );
+        } catch (error) {
+            console.warn(
+                "STUDYVERSE AI: Could not start activity session.",
+                error
+            );
+        }
+    }
+
+    // -----------------------------------------------------
+    // 4. PAGE ELEMENTS
     // -----------------------------------------------------
 
     const elements = {
@@ -106,7 +166,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     };
 
     // -----------------------------------------------------
-    // 4. SAFE DOM HELPERS
+    // 5. SAFE DOM HELPERS
     // -----------------------------------------------------
 
     function makeElement(tag, className = "", text = null) {
@@ -186,7 +246,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 5. LOCAL STORAGE HELPERS
+    // 6. LOCAL STORAGE HELPERS
     // -----------------------------------------------------
 
     const storagePrefix = "studyverse_" + chapterId + "_";
@@ -227,11 +287,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         return readLocalList(key).includes(String(id));
     }
 
-    // Progress is stored in this browser for now.
-    // No login or email verification is required.
-
     // -----------------------------------------------------
-    // 6. TAB NAVIGATION
+    // 7. TAB NAVIGATION
     // -----------------------------------------------------
 
     const tabButtons = document.querySelectorAll("[data-tab]");
@@ -255,11 +312,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     // -----------------------------------------------------
-    // 7. LESSON PROGRESS
+    // 8. LESSON PROGRESS
     // -----------------------------------------------------
-
-    const progressStorageKey =
-        storagePrefix + "completed_lessons";
 
     function getCompletedLessons() {
         return readLocalList("completed_lessons");
@@ -291,7 +345,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 8. VIDEO PLAYER
+    // 9. VIDEO PLAYER
     // -----------------------------------------------------
 
     function getYouTubeEmbedUrl(rawUrl) {
@@ -379,7 +433,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 9. LOAD CHAPTER INFORMATION
+    // 10. LOAD CHAPTER INFORMATION
     // -----------------------------------------------------
 
     async function loadChapter() {
@@ -458,7 +512,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 10. LOAD VIDEO LESSONS
+    // 11. LOAD VIDEO LESSONS
     // -----------------------------------------------------
 
     async function loadLessons() {
@@ -563,7 +617,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 11. LOAD STUDY NOTES
+    // 12. LOAD STUDY NOTES
     // -----------------------------------------------------
 
     async function loadNotes() {
@@ -617,6 +671,16 @@ document.addEventListener("DOMContentLoaded", async function () {
             readButton.addEventListener("click", function () {
                 addLocalRecord("read_notes", note.id);
 
+                // Record activity in Supabase tracker.
+                recordActivityEvent({
+                    eventType: "note_read",
+                    entityType: "note",
+                    entityId: note.id,
+                    eventData: {
+                        title: note.title || null
+                    }
+                });
+
                 readButton.textContent = "✓ Notes marked as read";
                 readButton.classList.add("is-completed");
 
@@ -646,7 +710,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 12. LOAD FORMULAS
+    // 13. LOAD FORMULAS
     // -----------------------------------------------------
 
     async function loadFormulas() {
@@ -783,6 +847,16 @@ document.addEventListener("DOMContentLoaded", async function () {
             reviseButton.addEventListener("click", function () {
                 addLocalRecord("revised_formulas", formula.id);
 
+                // Record activity in Supabase tracker.
+                recordActivityEvent({
+                    eventType: "formula_revised",
+                    entityType: "formula",
+                    entityId: formula.id,
+                    eventData: {
+                        title: formula.title || null
+                    }
+                });
+
                 reviseButton.textContent = "✓ Marked as revised";
                 reviseButton.classList.add("is-completed");
 
@@ -797,7 +871,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 13. PYQ ANSWER FEEDBACK
+    // 14. PYQ ANSWER FEEDBACK AND PERFORMANCE TRACKING
     // -----------------------------------------------------
 
     async function loadPyqs() {
@@ -1072,6 +1146,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     selected_option: selectedOption,
                     correct_option: correctAnswer,
                     is_correct: isCorrect,
+                    topic: question.topic || null,
                     attempted_at: new Date().toISOString()
                 });
 
@@ -1079,6 +1154,21 @@ document.addEventListener("DOMContentLoaded", async function () {
                     "question_results",
                     attemptRecords
                 );
+
+                // Record PYQ activity in Supabase.
+                recordActivityEvent({
+                    eventType: "pyq_attempted",
+                    entityType: "pyq",
+                    entityId: question.id,
+                    eventData: {
+                        selected_option: selectedOption,
+                        correct_option: correctAnswer,
+                        is_correct: isCorrect,
+                        topic: question.topic || null,
+                        difficulty: question.difficulty || null,
+                        exam_year: question.exam_year || null
+                    }
+                });
 
                 showToast(
                     isCorrect
@@ -1095,7 +1185,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 14. LESSON COMPLETION EVENT
+    // 15. LESSON COMPLETION AND ACTIVITY EVENTS
     // -----------------------------------------------------
 
     if (elements.lessons) {
@@ -1115,9 +1205,30 @@ document.addEventListener("DOMContentLoaded", async function () {
                     if (!completed.includes(lessonId)) {
                         completed.push(lessonId);
                     }
+
+                    // Track lesson completion.
+                    recordActivityEvent({
+                        eventType: "lesson_completed",
+                        entityType: "lesson",
+                        entityId: lessonId,
+                        eventData: {
+                            chapter_id: chapterId
+                        }
+                    });
+
                 } else {
                     completed = completed.filter(function (id) {
                         return id !== lessonId;
+                    });
+
+                    // Track lesson completion reversal.
+                    recordActivityEvent({
+                        eventType: "lesson_uncompleted",
+                        entityType: "lesson",
+                        entityId: lessonId,
+                        eventData: {
+                            chapter_id: chapterId
+                        }
                     });
                 }
 
@@ -1134,13 +1245,17 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // -----------------------------------------------------
-    // 15. LOAD ALL CHAPTER RESOURCES
+    // 16. LOAD ALL CHAPTER RESOURCES
     // -----------------------------------------------------
 
     try {
         showMessage("Loading chapter information...");
 
         await loadChapter();
+
+        // Start the student's chapter activity session.
+        // Tracking failure will not interrupt chapter loading.
+        await startChapterActivity();
 
         showMessage("Loading your learning resources...");
 
@@ -1212,12 +1327,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         updateProgress();
 
         console.log(
-            "STUDYVERSE AI: Chapter Learning Version 3.0 initialized.",
+            "STUDYVERSE AI: Chapter Learning Version 4.0 initialized.",
             {
                 chapterId: chapterId,
                 failedSections: failedSections,
                 pyqAnswerChecking: true,
-                localProgress: true
+                localProgress: true,
+                activityTracking: Boolean(
+                    window.StudyverseActivity
+                )
             }
         );
 
