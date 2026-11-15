@@ -1,0 +1,2143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b16">
+
+<title>Progress Centre | STUDYVERSE AI</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#090b16;
+    --panel:#111629;
+    --panel2:#171e34;
+    --border:rgba(255,255,255,.09);
+    --text:#f5f6ff;
+    --muted:#929bb5;
+    --purple:#9270ff;
+    --blue:#55b9ff;
+    --green:#43d9a3;
+    --orange:#ffb45c;
+    --red:#ff7185;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(111,74,255,.17),transparent 36%),
+      radial-gradient(ellipse at 90% 25%,rgba(47,156,255,.10),transparent 32%),
+      var(--bg);
+    color:var(--text);
+    font-family:Inter,sans-serif;
+}
+
+button,a {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+.app {
+    width:min(1450px,100%);
+    margin:auto;
+    padding:22px 28px 45px;
+}
+
+/* HEADER */
+
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--border);
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-family:"Space Grotesk",sans-serif;
+    font-size:20px;
+    font-weight:700;
+}
+
+.brand-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:linear-gradient(135deg,#8e65ff,#4e9bff);
+    font-size:22px;
+}
+
+.brand span {
+    color:#a990ff;
+}
+
+.header-actions {
+    display:flex;
+    gap:9px;
+    align-items:center;
+}
+
+.header-btn {
+    padding:10px 14px;
+    border:1px solid var(--border);
+    border-radius:11px;
+    background:#ffffff09;
+    color:white;
+    font-size:12px;
+    font-weight:700;
+}
+
+.header-btn:hover {
+    border-color:var(--purple);
+    background:#9270ff20;
+}
+
+/* HERO */
+
+.hero {
+    padding:36px 0 27px;
+}
+
+.eyebrow {
+    color:#aa91ff;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:10px;
+}
+
+.hero h1 {
+    font-family:"Space Grotesk",sans-serif;
+    font-size:clamp(27px,4vw,40px);
+    letter-spacing:-1px;
+}
+
+.hero h1 span {
+    background:linear-gradient(90deg,#a78bff,#65c4ff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.hero p {
+    margin-top:10px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+/* LAYOUT */
+
+.layout {
+    display:grid;
+    grid-template-columns:260px minmax(0,1fr);
+    gap:19px;
+    align-items:start;
+}
+
+.sidebar {
+    position:sticky;
+    top:15px;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:linear-gradient(145deg,#171e34,#0e1323);
+}
+
+.sidebar-heading {
+    padding:9px 10px 13px;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+
+.nav-item {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:13px 11px;
+    margin:3px 0;
+    border:1px solid transparent;
+    border-radius:11px;
+    background:transparent;
+    color:#c5cbe0;
+    text-align:left;
+    font-size:12px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background:#9270ff1b;
+    border-color:#9270ff55;
+    color:white;
+}
+
+.nav-icon {
+    width:25px;
+    font-size:18px;
+    text-align:center;
+}
+
+/* MAIN */
+
+.main-content {
+    min-width:0;
+}
+
+.section-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+    margin-bottom:18px;
+}
+
+.section-header h2 {
+    font-family:"Space Grotesk",sans-serif;
+    font-size:23px;
+}
+
+.section-header p {
+    margin-top:6px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.live-tag {
+    padding:7px 11px;
+    border:1px solid #9270ff44;
+    border-radius:20px;
+    background:#9270ff17;
+    color:#b9a6ff;
+    font-size:10px;
+    white-space:nowrap;
+}
+
+/* METRICS */
+
+.metrics-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.metric-card {
+    padding:18px;
+    border:1px solid var(--border);
+    border-radius:17px;
+    background:linear-gradient(145deg,rgba(23,30,52,.95),rgba(14,19,35,.97));
+    min-width:0;
+}
+
+.metric-card small {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.metric-card strong {
+    display:block;
+    margin-top:9px;
+    font-family:"Space Grotesk",sans-serif;
+    font-size:26px;
+    overflow-wrap:anywhere;
+}
+
+/* PANELS */
+
+.panel {
+    padding:20px;
+    margin-top:15px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:linear-gradient(145deg,rgba(23,30,52,.95),rgba(14,19,35,.97));
+    min-width:0;
+}
+
+.panel h3 {
+    margin-bottom:15px;
+    font-family:"Space Grotesk",sans-serif;
+    font-size:16px;
+}
+
+.panel-description {
+    margin-top:-8px;
+    margin-bottom:15px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+}
+
+.data-list {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.data-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px;
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+}
+
+.data-main {
+    flex:1;
+    min-width:0;
+}
+
+.data-main strong {
+    display:block;
+    font-size:12px;
+    overflow-wrap:anywhere;
+}
+
+.data-main small {
+    display:block;
+    margin-top:5px;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.data-value {
+    color:#b9a6ff;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.empty {
+    padding:24px 12px;
+    color:var(--muted);
+    text-align:center;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.meter {
+    height:7px;
+    margin-top:9px;
+    overflow:hidden;
+    border-radius:20px;
+    background:#29314a;
+}
+
+.meter-fill {
+    height:100%;
+    border-radius:20px;
+    background:linear-gradient(90deg,#8d65ff,#58c2ff);
+}
+
+.status-pill {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#9270ff20;
+    color:#b9a6ff;
+    font-size:9px;
+    font-weight:800;
+}
+
+.status-pill.good {
+    background:#43d9a320;
+    color:var(--green);
+}
+
+.status-pill.bad {
+    background:#ff718520;
+    color:var(--red);
+}
+
+.notice {
+    margin-top:15px;
+    padding:14px;
+    border:1px solid #9270ff35;
+    border-radius:12px;
+    background:#9270ff10;
+    color:#c8c0e8;
+    font-size:11px;
+    line-height:1.7;
+}
+
+.error-text {
+    color:#ff9baa;
+}
+
+/* FILTER */
+
+.filter-row {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:15px;
+}
+
+.filter-btn {
+    padding:8px 12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#ffffff08;
+    color:#c5cbe0;
+    font-size:10px;
+    font-weight:700;
+}
+
+.filter-btn.active {
+    border-color:var(--purple);
+    background:#9270ff25;
+    color:white;
+}
+
+footer {
+    padding:30px 0 5px;
+    color:#737e99;
+    text-align:center;
+    font-size:10px;
+}
+
+#connection-status {
+    margin-top:14px;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+    .layout {
+        grid-template-columns:1fr;
+    }
+
+    .sidebar {
+        position:static;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .sidebar-heading {
+        grid-column:1/-1;
+    }
+}
+
+@media(max-width:550px) {
+    .app {
+        padding:15px 13px 30px;
+    }
+
+    .brand {
+        font-size:16px;
+    }
+
+    .brand-icon {
+        width:36px;
+        height:36px;
+    }
+
+    .header-actions {
+        gap:5px;
+    }
+
+    .header-btn {
+        padding:9px 9px;
+        font-size:10px;
+    }
+
+    .metrics-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+    }
+
+    .metric-card {
+        padding:13px;
+    }
+
+    .metric-card strong {
+        font-size:22px;
+    }
+
+    .sidebar {
+        gap:3px;
+        padding:9px;
+    }
+
+    .nav-item {
+        padding:10px 7px;
+        font-size:10px;
+        gap:6px;
+    }
+
+    .section-header {
+        display:block;
+    }
+
+    .live-tag {
+        display:inline-block;
+        margin-top:10px;
+    }
+
+    .panel {
+        padding:15px;
+    }
+
+    .data-row {
+        padding:11px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="topbar">
+
+    <a class="brand" href="./index.html">
+        <div class="brand-icon">✦</div>
+        <div>STUDYVERSE <span>AI</span></div>
+    </a>
+
+    <div class="header-actions">
+        <a href="./student-dashboard.html" class="header-btn">
+            ← Dashboard
+        </a>
+
+        <a href="./index.html" class="header-btn">
+            Home
+        </a>
+
+        <button class="header-btn" id="logout-btn">
+            Logout
+        </button>
+    </div>
+
+</header>
+
+
+<section class="hero">
+
+    <div class="eyebrow">Student Progress Centre</div>
+
+    <h1>
+        Your Progress.
+        <span>Your Potential.</span>
+    </h1>
+
+    <p id="welcome-message">
+        Your personal learning, performance and preparation overview.
+    </p>
+
+</section>
+
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-heading">
+            PROGRESS TRACKER
+        </div>
+
+        <button class="nav-item active" data-section="study-time">
+            <span class="nav-icon">⏱️</span>
+            Study Time Tracker
+        </button>
+
+        <button class="nav-item" data-section="learning">
+            <span class="nav-icon">📚</span>
+            Learning Progress
+        </button>
+
+        <button class="nav-item" data-section="practice">
+            <span class="nav-icon">🎯</span>
+            PYQ & Practice
+        </button>
+
+        <button class="nav-item" data-section="mock-tests">
+            <span class="nav-icon">📊</span>
+            Mock Test Analytics
+        </button>
+
+        <button class="nav-item" data-section="strength">
+            <span class="nav-icon">🧠</span>
+            Strength & Weakness
+        </button>
+
+        <button class="nav-item" data-section="roadmap">
+            <span class="nav-icon">🗺️</span>
+            Study Roadmap
+        </button>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="section-header">
+
+            <div>
+                <h2 id="section-title">
+                    Study Time Tracker
+                </h2>
+
+                <p id="section-description">
+                    Review your daily, weekly and overall study time.
+                </p>
+            </div>
+
+            <span class="live-tag">
+                STUDENT PROGRESS
+            </span>
+
+        </div>
+
+
+        <!-- METRICS -->
+
+        <section class="metrics-grid" id="metrics-grid">
+
+            <div class="metric-card">
+                <small>Loading</small>
+                <strong>--</strong>
+            </div>
+
+            <div class="metric-card">
+                <small>Loading</small>
+                <strong>--</strong>
+            </div>
+
+            <div class="metric-card">
+                <small>Loading</small>
+                <strong>--</strong>
+            </div>
+
+        </section>
+
+
+        <!-- FILTERS -->
+
+        <div class="filter-row" id="filter-row"></div>
+
+
+        <!-- MAIN RECORDS -->
+
+        <section class="panel">
+
+            <h3 id="records-heading">
+                Study Activity
+            </h3>
+
+            <p class="panel-description" id="records-description">
+                Your recorded progress and learning history.
+            </p>
+
+            <div class="data-list" id="records-list">
+
+                <div class="empty">
+                    Loading your progress data...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECONDARY RECORDS -->
+
+        <section class="panel" id="secondary-panel">
+
+            <h3 id="secondary-heading">
+                Additional Information
+            </h3>
+
+            <div class="data-list" id="secondary-list">
+
+                <div class="empty">
+                    Your additional information will appear here.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="notice" id="section-notice">
+            Your progress is loaded from your STUDYVERSE AI account.
+        </div>
+
+        <div id="connection-status">
+            Connecting to your account...
+        </div>
+
+    </main>
+
+</div>
+
+
+<footer>
+    © 2026 STUDYVERSE AI · Learn Smarter. Achieve More.
+</footer>
+
+</div>
+
+
+<script>
+(() => {
+
+"use strict";
+
+
+/* =====================================================
+   1. SUPABASE CONFIGURATION
+===================================================== */
+
+/*
+ IMPORTANT:
+
+ Copy the SUPABASE_URL and SUPABASE_KEY values from
+ your existing student-dashboard.html file.
+
+ Use the same project URL and publishable key.
+ Do not use your service_role key here.
+*/
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+let currentUser = null;
+
+let progressData = {
+    sessions: [],
+    learning: [],
+    activities: [],
+    topics: [],
+    plans: []
+};
+
+let currentSection = "study-time";
+let currentFilter = "all";
+
+
+const $ = id => document.getElementById(id);
+
+
+/* =====================================================
+   2. GENERAL HELPERS
+===================================================== */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+
+}
+
+
+function formatDuration(seconds) {
+
+    seconds = Math.max(0, Number(seconds) || 0);
+
+    const hours = Math.floor(seconds / 3600);
+
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+    }
+
+    return `${minutes}m`;
+
+}
+
+
+function formatDate(value) {
+
+    if (!value) return "Date unavailable";
+
+    return new Intl.DateTimeFormat("en-IN", {
+        dateStyle:"medium",
+        timeStyle:"short",
+        timeZone:"Asia/Kolkata"
+    }).format(new Date(value));
+
+}
+
+
+function getIndiaDate(value = new Date()) {
+
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone:"Asia/Kolkata",
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
+    }).format(value);
+
+}
+
+
+function getTodaySeconds(records) {
+
+    const today = getIndiaDate();
+
+    return records.reduce((total, record) => {
+
+        if (!record.started_at) return total;
+
+        const date = getIndiaDate(
+            new Date(record.started_at)
+        );
+
+        return date === today
+            ? total + (Number(record.active_seconds) || 0)
+            : total;
+
+    }, 0);
+
+}
+
+
+function getLastSevenDaysSeconds(records) {
+
+    const cutoff = Date.now() - (7 * 24 * 60 * 60 * 1000);
+
+    return records.reduce((total, record) => {
+
+        if (!record.started_at) return total;
+
+        const time = new Date(record.started_at).getTime();
+
+        return time >= cutoff
+            ? total + (Number(record.active_seconds) || 0)
+            : total;
+
+    }, 0);
+
+}
+
+
+function renderMetrics(items) {
+
+    $("metrics-grid").innerHTML = items.map(item => `
+
+        <div class="metric-card">
+
+            <small>${escapeHTML(item.label)}</small>
+
+            <strong>${escapeHTML(item.value)}</strong>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+function renderRows(html, emptyMessage) {
+
+    $("records-list").innerHTML = html || `
+
+        <div class="empty">
+            ${escapeHTML(emptyMessage)}
+        </div>
+
+    `;
+
+}
+
+
+function renderSecondary(html, emptyMessage) {
+
+    $("secondary-list").innerHTML = html || `
+
+        <div class="empty">
+            ${escapeHTML(emptyMessage)}
+        </div>
+
+    `;
+
+}
+
+
+function createRow(title, description, value = "", percentage = null) {
+
+    const meter = percentage === null ? "" : `
+
+        <div class="meter">
+
+            <div
+                class="meter-fill"
+                style="width:${Math.max(0, Math.min(100, percentage))}%">
+            </div>
+
+        </div>
+
+    `;
+
+    return `
+
+        <div class="data-row">
+
+            <div class="data-main">
+
+                <strong>${escapeHTML(title)}</strong>
+
+                <small>${escapeHTML(description)}</small>
+
+                ${meter}
+
+            </div>
+
+            <div class="data-value">
+                ${escapeHTML(value)}
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+function renderFilters(filters) {
+
+    $("filter-row").innerHTML = filters.map(filter => `
+
+        <button
+            class="filter-btn ${currentFilter === filter.value ? "active" : ""}"
+            data-filter="${escapeHTML(filter.value)}">
+
+            ${escapeHTML(filter.label)}
+
+        </button>
+
+    `).join("");
+
+    document.querySelectorAll(".filter-btn").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            currentFilter = button.dataset.filter;
+
+            renderSection(currentSection);
+
+        });
+
+    });
+
+}
+
+
+function getEventLabel(type) {
+
+    const labels = {
+
+        lesson_completed:"Lesson completed",
+        lesson_uncompleted:"Lesson unchecked",
+        note_read:"Notes read",
+        formula_revised:"Formula revised",
+        pyq_attempted:"PYQ attempted",
+        pyq_solved:"PYQ solved",
+        video_started:"Video started",
+        video_completed:"Video completed",
+        topic_practiced:"Topic practiced",
+        session_started:"Study session started",
+        session_completed:"Study session completed"
+
+    };
+
+    return labels[type] ||
+        String(type || "Learning activity").replaceAll("_", " ");
+
+}
+
+
+/* =====================================================
+   3. STUDY TIME TRACKER
+===================================================== */
+
+function renderStudyTime() {
+
+    const sessions = progressData.sessions;
+
+    const today = getTodaySeconds(sessions);
+
+    const weekly = getLastSevenDaysSeconds(sessions);
+
+    const total = sessions.reduce(
+        (sum, item) =>
+            sum + (Number(item.active_seconds) || 0),
+        0
+    );
+
+    renderMetrics([
+
+        {
+            label:"Study time today",
+            value:formatDuration(today)
+        },
+
+        {
+            label:"Last 7 days",
+            value:formatDuration(weekly)
+        },
+
+        {
+            label:"Total recorded time",
+            value:formatDuration(total)
+        }
+
+    ]);
+
+
+    const filtered = sessions.filter(session => {
+
+        if (currentFilter === "today") {
+
+            return session.started_at &&
+                getIndiaDate(new Date(session.started_at)) === getIndiaDate();
+
+        }
+
+        if (currentFilter === "week") {
+
+            return session.started_at &&
+                new Date(session.started_at).getTime() >=
+                Date.now() - (7 * 86400000);
+
+        }
+
+        return true;
+
+    });
+
+
+    const html = filtered.slice(0, 100).map(session => {
+
+        return createRow(
+
+            session.activity_type || "Learning session",
+
+            `${formatDate(session.started_at)} · ${session.session_status || "Session"}`,
+
+            formatDuration(session.active_seconds)
+
+        );
+
+    }).join("");
+
+
+    renderRows(
+        html,
+        "No study sessions have been recorded yet. Your active learning time will appear here after the tracker saves a session."
+    );
+
+
+    $("records-heading").textContent = "Study Session History";
+
+    $("records-description").textContent =
+        "Your saved learning sessions and active study duration.";
+
+
+    const completed = sessions.filter(
+        session => session.session_status === "completed"
+    ).length;
+
+
+    const active = sessions.filter(
+        session => session.session_status === "active"
+    ).length;
+
+
+    renderSecondary([
+
+        createRow("Completed sessions", "Sessions marked completed", completed),
+
+        createRow("Active sessions", "Sessions currently marked active", active),
+
+        createRow("All sessions", "Total saved session records", sessions.length)
+
+    ].join(""), "No session summary available.");
+
+
+    $("secondary-heading").textContent = "Session Summary";
+
+    $("section-notice").textContent =
+        "Study time is calculated from student_activity_sessions.active_seconds. Newly accumulated time may take a short time to appear while a session is running.";
+
+}
+
+
+/* =====================================================
+   4. LEARNING PROGRESS
+===================================================== */
+
+function renderLearning() {
+
+    const records = progressData.learning;
+
+    const count = type => records.filter(
+        record => record.event_type === type
+    ).length;
+
+
+    const lessons = count("lesson_completed");
+
+    const notes = count("note_read");
+
+    const formulas = count("formula_revised");
+
+    const videos = progressData.activities.filter(
+        item => item.event_type === "video_completed"
+    ).length;
+
+
+    renderMetrics([
+
+        {
+            label:"Lessons completed",
+            value:lessons
+        },
+
+        {
+            label:"Notes read",
+            value:notes
+        },
+
+        {
+            label:"Formulas revised",
+            value:formulas
+        }
+
+    ]);
+
+
+    const allRecords = records.filter(record => {
+
+        if (currentFilter === "lessons") {
+            return record.event_type === "lesson_completed";
+        }
+
+        if (currentFilter === "notes") {
+            return record.event_type === "note_read";
+        }
+
+        if (currentFilter === "formulas") {
+            return record.event_type === "formula_revised";
+        }
+
+        return true;
+
+    });
+
+
+    const html = allRecords.slice(0, 150).map(record => {
+
+        const metadata = record.metadata || {};
+
+        const title =
+            metadata.title ||
+            metadata.lesson_title ||
+            metadata.topic ||
+            getEventLabel(record.event_type);
+
+
+        return createRow(
+
+            title,
+
+            `${getEventLabel(record.event_type)} · ${formatDate(record.created_at)} · Chapter: ${record.chapter_id || "Not linked"}`,
+
+            record.resource_id ? "Saved" : "Recorded"
+
+        );
+
+    }).join("");
+
+
+    renderRows(
+        html,
+        "No matching learning activities found."
+    );
+
+
+    $("records-heading").textContent = "Learning Activity History";
+
+    $("records-description").textContent =
+        "Your completed lessons, notes and formula revision records.";
+
+
+    renderSecondary(
+
+        createRow(
+            "Completed video records",
+            "Video completion events recorded in the activity tracker",
+            videos
+        ) +
+
+        createRow(
+            "Total learning records",
+            "All learning progress events",
+            records.length
+        ),
+
+        "No additional learning records available."
+
+    );
+
+
+    $("secondary-heading").textContent = "Learning Summary";
+
+    $("section-notice").textContent =
+        "Learning progress is loaded from learning_progress_events. Video completion counts are read separately from student_activity_events.";
+
+}
+
+
+/* =====================================================
+   5. PYQ AND PRACTICE TRACKER
+===================================================== */
+
+function renderPractice() {
+
+    const learningRecords = progressData.learning;
+
+    const activityRecords = progressData.activities;
+
+
+    const attempts = [
+
+        ...learningRecords
+            .filter(item => [
+                "pyq_attempted",
+                "pyq_solved"
+            ].includes(item.event_type))
+            .map(item => ({
+                type:item.event_type,
+                date:item.created_at,
+                chapter:item.chapter_id,
+                metadata:item.metadata || {}
+            })),
+
+        ...activityRecords
+            .filter(item => [
+                "pyq_attempted",
+                "pyq_solved",
+                "topic_practiced"
+            ].includes(item.event_type))
+            .map(item => ({
+                type:item.event_type,
+                date:item.created_at,
+                chapter:item.entity_id,
+                metadata:item.event_data || {}
+            }))
+
+    ];
+
+
+    const uniqueAttempts = [];
+
+    const seen = new Set();
+
+    attempts.forEach(item => {
+
+        const key = [
+            item.type,
+            item.date,
+            item.chapter,
+            item.metadata.question_id || ""
+        ].join("|");
+
+        if (!seen.has(key)) {
+            seen.add(key);
+            uniqueAttempts.push(item);
+        }
+
+    });
+
+
+    const attempted = uniqueAttempts.filter(item =>
+        ["pyq_attempted", "pyq_solved"].includes(item.type)
+    ).length;
+
+    const solved = uniqueAttempts.filter(item =>
+        item.type === "pyq_solved"
+    ).length;
+
+    const practice = uniqueAttempts.filter(item =>
+        item.type === "topic_practiced"
+    ).length;
+
+
+    renderMetrics([
+
+        {
+            label:"Recorded PYQ attempts",
+            value:attempted
+        },
+
+        {
+            label:"Marked as solved",
+            value:solved
+        },
+
+        {
+            label:"Topic practice events",
+            value:practice
+        }
+
+    ]);
+
+
+    const filtered = uniqueAttempts.filter(item => {
+
+        if (currentFilter === "solved") {
+            return item.type === "pyq_solved";
+        }
+
+        if (currentFilter === "attempted") {
+            return item.type === "pyq_attempted";
+        }
+
+        return true;
+
+    });
+
+
+    const html = filtered.slice(0, 150).map(item => {
+
+        const title =
+            item.metadata.question_text ||
+            item.metadata.topic ||
+            getEventLabel(item.type);
+
+        return createRow(
+
+            title,
+
+            `${getEventLabel(item.type)} · ${formatDate(item.date)} · Chapter: ${item.chapter || "Not linked"}`,
+
+            item.type === "pyq_solved" ? "Solved" : "Attempted"
+
+        );
+
+    }).join("");
+
+
+    renderRows(
+        html,
+        "No PYQ attempts or practice activities have been recorded yet."
+    );
+
+
+    $("records-heading").textContent = "PYQ & Practice History";
+
+    $("records-description").textContent =
+        "Review your recorded question attempts and practice activities.";
+
+
+    $("secondary-heading").textContent = "Practice Information";
+
+
+    renderSecondary(
+
+        createRow(
+            "Recorded practice events",
+            "Combined visible practice records",
+            uniqueAttempts.length
+        ) +
+
+        createRow(
+            "Correctness analysis",
+            "Requires reliable answer-level correctness records",
+            "Not available"
+        ),
+
+        "No practice information available."
+
+    );
+
+
+    $("section-notice").textContent =
+        "An attempted question is not automatically counted as correct. We will connect detailed answer correctness and topic statistics when the question-answer tracking is implemented.";
+
+}
+
+
+/* =====================================================
+   6. MOCK TEST ANALYTICS
+===================================================== */
+
+function renderMockTests() {
+
+    renderMetrics([
+
+        {
+            label:"Tests attempted",
+            value:"Not connected"
+        },
+
+        {
+            label:"Best score",
+            value:"Not connected"
+        },
+
+        {
+            label:"Average score",
+            value:"Not connected"
+        }
+
+    ]);
+
+
+    renderRows(
+
+        "",
+
+        "Mock-test analytics will appear here after connecting the existing test_attempts and test_attempt_answers schema."
+
+    );
+
+
+    $("records-heading").textContent = "Mock Test History";
+
+    $("records-description").textContent =
+        "Your test attempts, scores, time taken and improvement history.";
+
+
+    $("secondary-heading").textContent = "Upcoming Analytics";
+
+
+    renderSecondary(
+
+        createRow(
+            "Score trend",
+            "A graph showing your scores across completed tests",
+            "Planned"
+        ) +
+
+        createRow(
+            "Subject-wise performance",
+            "Compare Physics, Chemistry, Mathematics and Biology",
+            "Planned"
+        ) +
+
+        createRow(
+            "Time management",
+            "Analyse test duration and question-solving speed",
+            "Planned"
+        ),
+
+        "Mock test analytics will be connected here."
+
+    );
+
+
+    $("section-notice").textContent =
+        "No mock-test scores are fabricated. This section is ready for integration after verifying the exact columns in your existing mock-test tables.";
+
+}
+
+
+/* =====================================================
+   7. STRENGTH AND WEAKNESS
+===================================================== */
+
+function renderStrength() {
+
+    const topics = progressData.topics;
+
+
+    const sorted = [...topics].sort((a,b) =>
+
+        Number(a.accuracy_percent || 0) -
+        Number(b.accuracy_percent || 0)
+
+    );
+
+
+    const weak = sorted.filter(topic =>
+        Number(topic.accuracy_percent || 0) < 50 &&
+        Number(topic.attempted_count || 0) > 0
+    );
+
+    const strong = sorted.filter(topic =>
+        Number(topic.accuracy_percent || 0) >= 75 &&
+        Number(topic.attempted_count || 0) > 0
+    );
+
+
+    const average = topics.length
+        ? topics.reduce(
+            (sum, item) =>
+                sum + Number(item.accuracy_percent || 0),
+            0
+        ) / topics.length
+        : 0;
+
+
+    renderMetrics([
+
+        {
+            label:"Topics tracked",
+            value:topics.length
+        },
+
+        {
+            label:"Strong topics",
+            value:strong.length
+        },
+
+        {
+            label:"Needs revision",
+            value:weak.length
+        }
+
+    ]);
+
+
+    const filtered = sorted.filter(topic => {
+
+        if (currentFilter === "weak") {
+            return Number(topic.accuracy_percent || 0) < 50;
+        }
+
+        if (currentFilter === "strong") {
+            return Number(topic.accuracy_percent || 0) >= 75;
+        }
+
+        return true;
+
+    });
+
+
+    const html = filtered.map(topic => {
+
+        const accuracy = Math.max(
+            0,
+            Math.min(100, Number(topic.accuracy_percent || 0))
+        );
+
+        let status = "Developing";
+
+        if (accuracy >= 75) status = "Strong";
+
+        if (accuracy < 50) status = "Needs revision";
+
+
+        return createRow(
+
+            topic.topic_name || "Unnamed topic",
+
+            `${topic.attempted_count || 0} attempted · ${topic.correct_count || 0} correct · ${topic.incorrect_count || 0} incorrect`,
+
+            `${accuracy.toFixed(0)}%`,
+
+            accuracy
+
+        ) + `<div style="margin-top:-5px;margin-bottom:5px">
+            <span class="status-pill ${
+                accuracy >= 75 ? "good" :
+                accuracy < 50 ? "bad" : ""
+            }">${status}</span>
+        </div>`;
+
+    }).join("");
+
+
+    renderRows(
+        html,
+        "No topic performance records are available yet. Topic-level question tracking must be connected first."
+    );
+
+
+    $("records-heading").textContent = "Topic Performance";
+
+    $("records-description").textContent =
+        "Identify your strongest topics and topics that need more practice.";
+
+
+    $("secondary-heading").textContent = "Performance Summary";
+
+
+    renderSecondary(
+
+        createRow(
+            "Average recorded topic accuracy",
+            "Average of the available topic accuracy values",
+            topics.length ? `${average.toFixed(1)}%` : "No data"
+        ) +
+
+        createRow(
+            "Strong topics",
+            "Topics with accuracy of 75% or higher",
+            strong.length
+        ) +
+
+        createRow(
+            "Weak topics",
+            "Topics with accuracy below 50%",
+            weak.length
+        ),
+
+        "Your topic performance summary will appear here."
+
+    );
+
+
+    $("section-notice").textContent =
+        "Strength and weakness analysis uses student_topic_performance. Accuracy is meaningful only after question attempts and their correctness are saved.";
+
+}
+
+
+/* =====================================================
+   8. STUDY ROADMAP
+===================================================== */
+
+function renderRoadmap() {
+
+    const plans = progressData.plans;
+
+
+    const active = plans.filter(
+        item => item.plan_status === "active"
+    );
+
+    const completed = plans.filter(
+        item => item.plan_status === "completed"
+    );
+
+
+    renderMetrics([
+
+        {
+            label:"Saved study plans",
+            value:plans.length
+        },
+
+        {
+            label:"Active plans",
+            value:active.length
+        },
+
+        {
+            label:"Completed plans",
+            value:completed.length
+        }
+
+    ]);
+
+
+    const html = plans.map(plan => {
+
+        const description = plan.plan_data || {};
+
+        let detail =
+            description.description ||
+            description.goal ||
+            "Saved study plan";
+
+
+        if (Array.isArray(description.tasks)) {
+            detail = `${description.tasks.length} planned tasks`;
+        }
+
+
+        return createRow(
+
+            plan.plan_title || "Study plan",
+
+            `${plan.period_type || "Study"} · ${plan.start_date || ""} to ${plan.end_date || ""} · ${detail}`,
+
+            plan.plan_status || "Saved"
+
+        );
+
+    }).join("");
+
+
+    renderRows(
+        html,
+        "You do not have any saved study plans yet. Your personalised roadmap will appear here after a study plan is created."
+    );
+
+
+    $("records-heading").textContent = "Your Saved Study Plans";
+
+    $("records-description").textContent =
+        "Your daily, weekly and monthly preparation plans.";
+
+
+    $("secondary-heading").textContent = "Roadmap Recommendations";
+
+
+    renderSecondary(
+
+        createRow(
+            "Pending chapters",
+            "Will be calculated from your actual syllabus completion records",
+            "Awaiting data"
+        ) +
+
+        createRow(
+            "Weak-topic revision",
+            "Will use your saved topic performance",
+            "Awaiting data"
+        ) +
+
+        createRow(
+            "Next study tasks",
+            "Personalised tasks will be generated from your progress",
+            "Coming next"
+        ),
+
+        "Your recommendations will appear here."
+
+    );
+
+
+    $("section-notice").textContent =
+        "Your study roadmap is currently a display of saved plans. Automated recommendations will be developed after chapter completion, topic accuracy and pending syllabus data are connected.";
+
+}
+
+
+/* =====================================================
+   9. SECTION CONTROLLER
+===================================================== */
+
+const sections = {
+
+    "study-time": {
+        title:"Study Time Tracker",
+        description:"Review your daily, weekly and overall study time.",
+        filters:[
+            {label:"All sessions",value:"all"},
+            {label:"Today",value:"today"},
+            {label:"Last 7 days",value:"week"}
+        ],
+        render:renderStudyTime
+    },
+
+    "learning": {
+        title:"Learning Progress",
+        description:"Track your lessons, notes, videos and formula revision.",
+        filters:[
+            {label:"All activities",value:"all"},
+            {label:"Lessons",value:"lessons"},
+            {label:"Notes",value:"notes"},
+            {label:"Formulas",value:"formulas"}
+        ],
+        render:renderLearning
+    },
+
+    "practice": {
+        title:"PYQ & Practice Tracker",
+        description:"Review your recorded question attempts and practice activity.",
+        filters:[
+            {label:"All practice",value:"all"},
+            {label:"Attempted",value:"attempted"},
+            {label:"Solved",value:"solved"}
+        ],
+        render:renderPractice
+    },
+
+    "mock-tests": {
+        title:"Mock Test Analytics",
+        description:"Explore test performance and score improvement.",
+        filters:[
+            {label:"Overview",value:"all"}
+        ],
+        render:renderMockTests
+    },
+
+    "strength": {
+        title:"Strength & Weakness Analysis",
+        description:"Discover topics that are strong and topics needing revision.",
+        filters:[
+            {label:"All topics",value:"all"},
+            {label:"Weak topics",value:"weak"},
+            {label:"Strong topics",value:"strong"}
+        ],
+        render:renderStrength
+    },
+
+    "roadmap": {
+        title:"Study Roadmap",
+        description:"Review your saved study plans and next learning priorities.",
+        filters:[
+            {label:"All plans",value:"all"}
+        ],
+        render:renderRoadmap
+    }
+
+};
+
+
+function renderSection(section) {
+
+    if (!sections[section]) {
+        section = "study-time";
+    }
+
+    currentSection = section;
+
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.section === section
+        );
+
+    });
+
+
+    $("section-title").textContent =
+        sections[section].title;
+
+    $("section-description").textContent =
+        sections[section].description;
+
+
+    renderFilters(sections[section].filters);
+
+
+    sections[section].render();
+
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("section", section);
+
+    history.replaceState({}, "", url);
+
+}
+
+
+/* =====================================================
+   10. LOAD SUPABASE DATA
+===================================================== */
+
+async function loadSupabaseData() {
+
+    const queries = [
+
+        db
+            .from("student_activity_sessions")
+            .select("activity_type,active_seconds,started_at,last_activity_at,session_status")
+            .eq("user_id", currentUser.id)
+            .order("started_at", {ascending:false})
+            .limit(1000),
+
+        db
+            .from("learning_progress_events")
+            .select("event_type,created_at,chapter_id,resource_id,metadata")
+            .eq("user_id", currentUser.id)
+            .order("created_at", {ascending:false})
+            .limit(2000),
+
+        db
+            .from("student_activity_events")
+            .select("event_type,entity_type,entity_id,duration_seconds,event_data,created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", {ascending:false})
+            .limit(1000),
+
+        db
+            .from("student_topic_performance")
+            .select("topic_name,attempted_count,correct_count,incorrect_count,unanswered_count,accuracy_percent,chapter_id,last_attempt_at,updated_at")
+            .eq("user_id", currentUser.id)
+            .order("updated_at", {ascending:false})
+            .limit(500),
+
+        db
+            .from("student_study_plans")
+            .select("plan_title,period_type,start_date,end_date,plan_data,plan_status,created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", {ascending:false})
+            .limit(200)
+
+    ];
+
+
+    const results = await Promise.all(queries);
+
+
+    const names = [
+        "sessions",
+        "learning",
+        "activities",
+        "topics",
+        "plans"
+    ];
+
+
+    results.forEach((result,index) => {
+
+        if (result.error) {
+
+            console.error(
+                "STUDYVERSE table error:",
+                names[index],
+                result.error
+            );
+
+            progressData[names[index]] = [];
+
+        } else {
+
+            progressData[names[index]] = result.data || [];
+
+        }
+
+    });
+
+
+    return results;
+
+}
+
+
+/* =====================================================
+   11. AUTHENTICATION
+===================================================== */
+
+async function initialize() {
+
+    try {
+
+        if (!window.supabase || !window.supabase.createClient) {
+            throw new Error("Supabase library could not load.");
+        }
+
+
+        if (
+            SUPABASE_URL === "https://mtxkvupfczhglaqghcbc.supabase.co" ||
+            SUPABASE_KEY === "sb_publishable_wMXP6W777wKfoVG_e6iNvg_k8Az7Qc6"
+        ) {
+
+            throw new Error(
+                "Add your existing Supabase project URL and publishable key in the configuration section."
+            );
+
+        }
+
+
+        const {data,error} = await db.auth.getSession();
+
+        if (error) throw error;
+
+
+        currentUser = data.session?.user || null;
+
+
+        if (!currentUser) {
+
+            $("connection-status").textContent =
+                "Please log in from the STUDYVERSE AI homepage to view your progress.";
+
+            renderMetrics([
+                {label:"Account status",value:"Not signed in"},
+                {label:"Progress data",value:"Unavailable"},
+                {label:"Access",value:"Login required"}
+            ]);
+
+            renderRows(
+                "",
+                "Please sign in to view your personal progress records."
+            );
+
+            renderSecondary(
+                "",
+                "Your personal account information will appear after login."
+            );
+
+            return;
+
+        }
+
+
+        const metadata = currentUser.user_metadata || {};
+
+        const name =
+            metadata.full_name ||
+            metadata.name ||
+            currentUser.email?.split("@")[0] ||
+            "Student";
+
+
+        $("welcome-message").textContent =
+            `Welcome, ${name}. Explore your learning activity, preparation and performance.`;
+
+
+        $("connection-status").textContent =
+            "Loading your STUDYVERSE AI progress data...";
+
+
+        const results = await loadSupabaseData();
+
+
+        const failed = results.filter(item => item.error);
+
+
+        $("connection-status").textContent = failed.length
+            ? `Signed in · Some tracking tables could not be loaded (${failed.length}). Check the browser console.`
+            : "Connected successfully · Your progress data has been loaded.";
+
+
+        const params = new URLSearchParams(window.location.search);
+
+        const requested = params.get("section") || "study-time";
+
+
+        renderSection(requested);
+
+
+    } catch (error) {
+
+        console.error(
+            "STUDYVERSE Progress Centre Error:",
+            error
+        );
+
+
+        $("connection-status").innerHTML =
+            `<span class="error-text">${escapeHTML(error.message)}</span>`;
+
+
+        renderRows(
+            "",
+            "Unable to load your progress data. Check your Supabase configuration and browser console."
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   12. NAVIGATION
+===================================================== */
+
+document.querySelectorAll(".nav-item").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        currentFilter = "all";
+
+        renderSection(button.dataset.section);
+
+    });
+
+});
+
+
+/* =====================================================
+   13. LOGOUT
+===================================================== */
+
+$("logout-btn").addEventListener("click", async () => {
+
+    const confirmed = confirm(
+        "Are you sure you want to log out?"
+    );
+
+    if (!confirmed) return;
+
+
+    try {
+
+        const {error} = await db.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.href = "./index.html";
+
+    } catch (error) {
+
+        console.error("Logout error:", error);
+
+        $("connection-status").textContent =
+            "Unable to log out. Please try again.";
+
+    }
+
+});
+
+
+/* =====================================================
+   14. START
+===================================================== */
+
+initialize();
+
+})();
+</script>
+
+</body>
+</html>
