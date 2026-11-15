@@ -25,7 +25,9 @@ min-height:100vh;color:var(--text);font-family:Inter,sans-serif;
 background:radial-gradient(ellipse at 12% 0%,rgba(111,74,255,.17),transparent 36%),
 radial-gradient(ellipse at 90% 25%,rgba(47,156,255,.10),transparent 32%),var(--bg)
 }
-button,a{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+button,a{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
 .app{width:min(1450px,100%);margin:auto;padding:22px 28px 45px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:18px;border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700}
@@ -74,6 +76,25 @@ button,a{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit
 .filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
 .filter-btn{padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:#ffffff08;color:#c5cbe0;font-size:10px;font-weight:700}
 .filter-btn.active{border-color:var(--purple);background:#9270ff25;color:white}
+
+/* Mock test analytics */
+.analytics-chart{display:flex;flex-direction:column;gap:13px}
+.chart-row{display:grid;grid-template-columns:minmax(100px,1fr) 3fr 55px;align-items:center;gap:12px}
+.chart-label{font-size:10px;color:#c5cbe0;overflow-wrap:anywhere}
+.chart-track{height:10px;background:#29314a;border-radius:20px;overflow:hidden}
+.chart-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#8d65ff,#58c2ff)}
+.chart-value{text-align:right;color:#b9a6ff;font-size:10px;font-weight:800}
+.test-history-row{padding:15px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.025)}
+.test-history-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.test-history-title{font-size:12px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.test-history-score{font-family:"Space Grotesk",sans-serif;color:#b9a6ff;font-size:17px;font-weight:700;white-space:nowrap}
+.test-history-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.test-history-meta span{font-size:9px;color:var(--muted);padding:5px 8px;background:#ffffff08;border-radius:7px}
+.test-history-stats{display:flex;flex-wrap:wrap;gap:13px;margin-top:11px;color:var(--muted);font-size:10px}
+.test-history-stats .correct{color:var(--green)}
+.test-history-stats .incorrect{color:var(--red)}
+.test-history-stats .unanswered{color:var(--orange)}
+.analytics-subheading{margin:22px 0 13px;font-family:"Space Grotesk",sans-serif;font-size:14px}
 footer{padding:30px 0 5px;color:#737e99;text-align:center;font-size:10px}
 #connection-status{margin-top:14px;color:var(--muted);font-size:10px;line-height:1.7}
 @media(max-width:850px){
@@ -90,6 +111,9 @@ footer{padding:30px 0 5px;color:#737e99;text-align:center;font-size:10px}
 .sidebar{gap:3px;padding:9px}.nav-item{padding:10px 7px;font-size:10px;gap:6px}
 .section-header{display:block}.live-tag{display:inline-block;margin-top:10px}
 .panel{padding:15px}.data-row{padding:11px}
+.chart-row{grid-template-columns:85px minmax(0,1fr) 42px;gap:7px}
+.test-history-top{display:block}
+.test-history-score{display:block;margin-top:7px}
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -160,6 +184,12 @@ footer{padding:30px 0 5px;color:#737e99;text-align:center;font-size:10px}
 
 <div class="filter-row" id="filter-row"></div>
 
+<section class="panel" id="chart-panel" hidden>
+<h3 id="chart-heading">Performance Trend</h3>
+<p class="panel-description" id="chart-description">Your recent test scores.</p>
+<div class="analytics-chart" id="chart-list"></div>
+</section>
+
 <section class="panel">
 <h3 id="records-heading">Study Activity</h3>
 <p class="panel-description" id="records-description">Your recorded progress and learning history.</p>
@@ -202,7 +232,12 @@ let progressData = {
     learning: [],
     activities: [],
     topics: [],
-    plans: []
+    plans: [],
+    attempts: [],
+    tests: [],
+    chapters: [],
+    mockAnswers: [],
+    mockErrors: {}
 };
 
 let currentSection = "study-time";
@@ -345,12 +380,78 @@ function getEventLabel(type) {
     return labels[type] || String(type || "Learning activity").replace(/_/g, " ");
 }
 
+function showChart(heading, description, html) {
+    $("chart-panel").hidden = false;
+    $("chart-heading").textContent = heading;
+    $("chart-description").textContent = description;
+    $("chart-list").innerHTML = html || '<div class="empty">No chart data available yet.</div>';
+}
+
+function hideChart() {
+    $("chart-panel").hidden = true;
+    $("chart-list").innerHTML = "";
+}
+
+function getFinalizedAttempts() {
+    return progressData.attempts.filter(attempt =>
+        ["submitted","completed"].includes(
+            String(attempt.status || "").toLowerCase()
+        )
+    );
+}
+
+function getAttemptPercentage(attempt) {
+    const score = Number(attempt.score) || 0;
+    const total = Number(attempt.total_marks) || 0;
+
+    if (total <= 0) return null;
+
+    return (score / total) * 100;
+}
+
+function formatScore(attempt) {
+    const score = Number(attempt.score) || 0;
+    const total = Number(attempt.total_marks) || 0;
+
+    return total > 0
+        ? `${score.toFixed(2).replace(/\.00$/,"")} / ${total.toFixed(2).replace(/\.00$/,"")}`
+        : `${score.toFixed(2).replace(/\.00$/,"")} marks`;
+}
+
+function getTestInfo(attempt) {
+    return progressData.tests.find(test =>
+        test.id === attempt.mock_test_id
+    ) || {};
+}
+
+function getChapterName(test) {
+    if (!test.chapter_id) return "";
+
+    const chapter = progressData.chapters.find(item =>
+        item.id === test.chapter_id
+    );
+
+    return chapter?.chapter_name || "";
+}
+
+function getCategoryLabel(category) {
+    const labels = {
+        chapter_wise:"Chapter-wise",
+        grouped_chapters:"Grouped chapters",
+        full_length:"Full-length"
+    };
+
+    return labels[category] || String(category || "Mock test").replace(/_/g," ");
+}
+
 
 /* =====================================================
    3. STUDY TIME TRACKER
 ===================================================== */
 
 function renderStudyTime() {
+    hideChart();
+
     const sessions = progressData.sessions;
     const today = getTodaySeconds(sessions);
     const weekly = getLastSevenDaysSeconds(sessions);
@@ -413,6 +514,8 @@ function renderStudyTime() {
 ===================================================== */
 
 function renderLearning() {
+    hideChart();
+
     const records = progressData.learning;
     const count = type => records.filter(r => r.event_type === type).length;
 
@@ -471,6 +574,8 @@ function renderLearning() {
 ===================================================== */
 
 function renderPractice() {
+    hideChart();
+
     const attempts = [
         ...progressData.learning
             .filter(item => ["pyq_attempted","pyq_solved"].includes(item.event_type))
@@ -555,35 +660,163 @@ function renderPractice() {
 
 
 /* =====================================================
-   6. MOCK TEST ANALYTICS
+   6. MOCK TEST ANALYTICS — REAL SUPABASE DATA
 ===================================================== */
 
 function renderMockTests() {
+    const allAttempts = progressData.attempts;
+    const finalized = getFinalizedAttempts();
+
+    const inProgress = allAttempts.filter(attempt =>
+        String(attempt.status || "").toLowerCase() === "in_progress"
+    );
+
+    const filteredFinalized = finalized.filter(attempt => {
+        if (currentFilter === "chapter_wise" ||
+            currentFilter === "grouped_chapters" ||
+            currentFilter === "full_length") {
+            return getTestInfo(attempt).test_category === currentFilter;
+        }
+        return true;
+    });
+
+    const scores = finalized
+        .map(attempt => getAttemptPercentage(attempt))
+        .filter(value => value !== null && Number.isFinite(value));
+
+    const averagePercentage = scores.length
+        ? scores.reduce((sum,value) => sum + value,0) / scores.length
+        : null;
+
+    const bestPercentage = scores.length ? Math.max(...scores) : null;
+
+    const latestFinalized = [...finalized].sort((a,b) =>
+        new Date(b.completed_at || b.started_at) -
+        new Date(a.completed_at || a.started_at)
+    )[0];
+
+    const totalCorrect = finalized.reduce(
+        (sum,item) => sum + (Number(item.correct_count) || 0),0
+    );
+
+    const totalIncorrect = finalized.reduce(
+        (sum,item) => sum + (Number(item.incorrect_count) || 0),0
+    );
+
+    const totalUnanswered = finalized.reduce(
+        (sum,item) => sum + (Number(item.unanswered_count) || 0),0
+    );
+
     renderMetrics([
-        {label:"Tests attempted",value:"Not connected"},
-        {label:"Best score",value:"Not connected"},
-        {label:"Average score",value:"Not connected"}
+        {label:"Submitted tests",value:finalized.length},
+        {label:"Average score",value:averagePercentage === null ? "—" : `${averagePercentage.toFixed(1)}%`},
+        {label:"Best score",value:bestPercentage === null ? "—" : `${bestPercentage.toFixed(1)}%`},
+        {label:"Latest score",value:latestFinalized ? formatScore(latestFinalized) : "—"},
+        {label:"Correct answers",value:totalCorrect},
+        {label:"In-progress tests",value:inProgress.length}
     ]);
 
+    $("records-heading").textContent = "Mock Test Attempt History";
+    $("records-description").textContent =
+        "Your actual submitted mock tests, scores, answer counts and attempt dates.";
+
+    const historyHTML = filteredFinalized.map(attempt => {
+        const test = getTestInfo(attempt);
+        const chapter = getChapterName(test);
+        const percentage = getAttemptPercentage(attempt);
+        const score = formatScore(attempt);
+
+        const category = getCategoryLabel(test.test_category);
+        const date = formatDate(attempt.completed_at || attempt.started_at);
+
+        return `
+            <article class="test-history-row">
+                <div class="test-history-top">
+                    <div class="test-history-title">
+                        ${escapeHTML(test.title || "Mock Test")}
+                    </div>
+                    <div class="test-history-score">${escapeHTML(score)}</div>
+                </div>
+
+                <div class="test-history-meta">
+                    <span>${escapeHTML(category)}</span>
+                    ${chapter ? `<span>${escapeHTML(chapter)}</span>` : ""}
+                    <span>${escapeHTML(date)}</span>
+                    <span class="status-pill good">${escapeHTML(attempt.status)}</span>
+                </div>
+
+                <div class="test-history-stats">
+                    <span class="correct">✓ ${Number(attempt.correct_count)||0} correct</span>
+                    <span class="incorrect">✕ ${Number(attempt.incorrect_count)||0} incorrect</span>
+                    <span class="unanswered">○ ${Number(attempt.unanswered_count)||0} unanswered</span>
+                    ${percentage !== null ? `<span>${percentage.toFixed(1)}% score</span>` : ""}
+                </div>
+            </article>
+        `;
+    }).join("");
+
     renderRows(
-        "",
-        "Mock-test analytics are not connected yet. Your actual test-attempt table and answer table must be connected before scores can be displayed."
+        historyHTML,
+        currentFilter === "all"
+            ? "No submitted mock-test attempts are available yet. Your submitted results will appear here."
+            : "No submitted tests found for this category."
     );
 
-    $("records-heading").textContent = "Mock Test History";
-    $("records-description").textContent = "Your test attempts, scores, time taken and improvement history.";
-
-    $("secondary-heading").textContent = "Upcoming Analytics";
+    $("secondary-heading").textContent = "Answer Performance Summary";
 
     renderSecondary(
-        createRow("Score trend","A graph showing your scores across completed tests","Not connected") +
-        createRow("Subject-wise performance","Compare your subject performance","Not connected") +
-        createRow("Time management","Analyse test duration and question-solving speed","Not connected"),
-        "Mock test analytics will be connected here."
+        createRow("Total correct answers","Across your submitted and completed tests",totalCorrect) +
+        createRow("Total incorrect answers","Across your submitted and completed tests",totalIncorrect) +
+        createRow("Total unanswered questions","Across your submitted and completed tests",totalUnanswered) +
+        createRow("All attempts","Includes submitted, completed and in-progress attempts",allAttempts.length) +
+        createRow("In-progress attempts","Not included in score averages",inProgress.length),
+        "No answer summary is available."
     );
 
-    $("section-notice").textContent =
-        "No mock-test scores are fabricated. This section needs integration with your actual mock-test attempt tables. The navigation is working independently of that integration.";
+    // Score trend chart: use the latest eight finalised attempts.
+    const chartAttempts = [...finalized]
+        .filter(attempt => getAttemptPercentage(attempt) !== null)
+        .sort((a,b) =>
+            new Date(a.completed_at || a.started_at) -
+            new Date(b.completed_at || b.started_at)
+        )
+        .slice(-8);
+
+    const chartHTML = chartAttempts.map((attempt,index) => {
+        const percentage = getAttemptPercentage(attempt);
+        const test = getTestInfo(attempt);
+        const label = test.title || `Test ${index + 1}`;
+
+        return `
+            <div class="chart-row">
+                <div class="chart-label" title="${escapeHTML(label)}">
+                    ${escapeHTML(label.length > 20 ? label.slice(0,20) + "…" : label)}
+                </div>
+                <div class="chart-track">
+                    <div class="chart-bar" style="width:${Math.max(0,Math.min(100,percentage))}%"></div>
+                </div>
+                <div class="chart-value">${percentage.toFixed(1)}%</div>
+            </div>
+        `;
+    }).join("");
+
+    showChart(
+        "Mock Test Score Trend",
+        "Your latest eight submitted tests. Percentages are calculated from score divided by total marks.",
+        chartHTML
+    );
+
+    let notice =
+        "Analytics are calculated from your own test_attempts records. Submitted and completed tests count as final results; in-progress tests are excluded from averages and score trends.";
+
+    if (progressData.mockErrors.attempts) {
+        notice = "Unable to load your mock-test attempts. Check the test_attempts SELECT policy and browser console. " +
+            progressData.mockErrors.attempts;
+    } else if (progressData.mockErrors.tests) {
+        notice += " Test titles or categories could not be loaded, so some history entries may display generic labels.";
+    }
+
+    $("section-notice").textContent = notice;
 }
 
 
@@ -592,6 +825,8 @@ function renderMockTests() {
 ===================================================== */
 
 function renderStrength() {
+    hideChart();
+
     const topics = progressData.topics;
 
     const sorted = [...topics].sort((a,b) =>
@@ -665,6 +900,8 @@ function renderStrength() {
 ===================================================== */
 
 function renderRoadmap() {
+    hideChart();
+
     const plans = progressData.plans;
 
     const active = plans.filter(item => item.plan_status === "active");
@@ -751,9 +988,12 @@ const sections = {
 
     "mock-tests":{
         title:"Mock Test Analytics",
-        description:"Explore test performance and score improvement.",
+        description:"Explore your real test performance, score trends and attempt history.",
         filters:[
-            {label:"Overview",value:"all"}
+            {label:"All tests",value:"all"},
+            {label:"Chapter-wise",value:"chapter_wise"},
+            {label:"Grouped chapters",value:"grouped_chapters"},
+            {label:"Full-length",value:"full_length"}
         ],
         render:renderMockTests
     },
@@ -797,8 +1037,6 @@ function renderSection(section, updateURL = true) {
     $("section-description").textContent = sections[section].description;
 
     renderFilters(sections[section].filters);
-
-    // Render the selected tracker even if another table failed.
     sections[section].render();
 
     if (updateURL) {
@@ -808,8 +1046,6 @@ function renderSection(section, updateURL = true) {
     }
 }
 
-// Event delegation: sidebar navigation remains functional
-// even after the page updates its tracker filters.
 document.querySelector(".sidebar").addEventListener("click",event => {
     const button = event.target.closest(".nav-item");
     if (!button) return;
@@ -818,7 +1054,6 @@ document.querySelector(".sidebar").addEventListener("click",event => {
     renderSection(button.dataset.section);
 });
 
-// Event delegation for tracker filters.
 $("filter-row").addEventListener("click",event => {
     const button = event.target.closest(".filter-btn");
     if (!button) return;
@@ -827,7 +1062,6 @@ $("filter-row").addEventListener("click",event => {
     renderSection(currentSection);
 });
 
-// Support browser back/forward navigation.
 window.addEventListener("popstate",() => {
     const section = new URLSearchParams(window.location.search).get("section") || "study-time";
     currentFilter = "all";
@@ -836,7 +1070,7 @@ window.addEventListener("popstate",() => {
 
 
 /* =====================================================
-   11. LOAD SUPABASE DATA INDEPENDENTLY
+   11. LOAD ONE EXISTING PROGRESS TABLE
 ===================================================== */
 
 async function loadOneTable(name,query) {
@@ -857,6 +1091,99 @@ async function loadOneTable(name,query) {
         return {name,success:false,error:error.message};
     }
 }
+
+
+/* =====================================================
+   12. LOAD REAL MOCK TEST ANALYTICS
+===================================================== */
+
+async function loadMockTestData(userId) {
+    progressData.mockErrors = {};
+
+    // Load only the currently authenticated student's attempts.
+    const attemptResult = await db
+        .from("test_attempts")
+        .select(`
+            id,
+            user_id,
+            mock_test_id,
+            score,
+            total_marks,
+            correct_count,
+            incorrect_count,
+            unanswered_count,
+            status,
+            started_at,
+            completed_at
+        `)
+        .eq("user_id",userId)
+        .order("started_at",{ascending:false})
+        .limit(500);
+
+    if (attemptResult.error) {
+        progressData.attempts = [];
+        progressData.mockErrors.attempts = attemptResult.error.message;
+        console.error("Mock test attempts error:",attemptResult.error);
+        return;
+    }
+
+    progressData.attempts = attemptResult.data || [];
+
+    const testIds = [...new Set(
+        progressData.attempts
+            .map(item => item.mock_test_id)
+            .filter(Boolean)
+    )];
+
+    if (!testIds.length) {
+        progressData.tests = [];
+        progressData.chapters = [];
+        return;
+    }
+
+    // Load metadata for the tests that the student actually attempted.
+    const testResult = await db
+        .from("mock_tests")
+        .select("id,title,test_category,chapter_id,exam_id")
+        .in("id",testIds);
+
+    if (testResult.error) {
+        progressData.tests = [];
+        progressData.mockErrors.tests = testResult.error.message;
+        console.error("Mock test metadata error:",testResult.error);
+        return;
+    }
+
+    progressData.tests = testResult.data || [];
+
+    // Load chapter names separately, only for linked chapter IDs.
+    const chapterIds = [...new Set(
+        progressData.tests
+            .map(item => item.chapter_id)
+            .filter(Boolean)
+    )];
+
+    if (chapterIds.length) {
+        const chapterResult = await db
+            .from("chapters")
+            .select("id,chapter_name")
+            .in("id",chapterIds);
+
+        if (chapterResult.error) {
+            progressData.chapters = [];
+            console.warn("Chapter names could not be loaded:",chapterResult.error);
+        } else {
+            progressData.chapters = chapterResult.data || [];
+        }
+    } else {
+        progressData.chapters = [];
+    }
+}
+
+
+/* =====================================================
+   13. LOAD ALL STUDENT PROGRESS DATA
+===================================================== */
 
 async function loadSupabaseData() {
     const userId = currentUser.id;
@@ -903,13 +1230,17 @@ async function loadSupabaseData() {
         )
     ];
 
-    // Promise.allSettled prevents one failed table from stopping the others.
-    return await Promise.allSettled(jobs);
+    const results = await Promise.allSettled(jobs);
+
+    // Load mock analytics independently so other trackers still work.
+    await loadMockTestData(userId);
+
+    return results;
 }
 
 
 /* =====================================================
-   12. AUTHENTICATION AND INITIALIZATION
+   14. AUTHENTICATION AND INITIALIZATION
 ===================================================== */
 
 async function initialize() {
@@ -945,7 +1276,6 @@ async function initialize() {
             renderRows("","Please sign in to view your personal progress records.");
             renderSecondary("","Your personal account information will appear after login.");
 
-            // Navigation still works even while logged out.
             const requested = new URLSearchParams(window.location.search).get("section") || "study-time";
             renderSection(requested);
             return;
@@ -963,7 +1293,6 @@ async function initialize() {
 
         const requested = new URLSearchParams(window.location.search).get("section") || "study-time";
 
-        // Display the selected section immediately.
         renderSection(requested);
 
         const results = await loadSupabaseData();
@@ -973,11 +1302,22 @@ async function initialize() {
             (result.status === "fulfilled" && !result.value.success)
         );
 
-        // Refresh the currently selected section after data arrives.
         renderSection(currentSection,false);
 
-        $("connection-status").textContent = failed.length
-            ? `Connected to your account · ${failed.length} tracking table(s) could not be loaded. Open the browser console for details.`
+        const messages = [];
+
+        if (failed.length) {
+            messages.push(`${failed.length} general progress table(s) could not be loaded`);
+        }
+
+        if (progressData.mockErrors.attempts) {
+            messages.push("Mock test attempts could not be loaded");
+        } else if (progressData.mockErrors.tests) {
+            messages.push("Mock test titles/categories could not be loaded");
+        }
+
+        $("connection-status").textContent = messages.length
+            ? `Connected to your account · ${messages.join(" · ")}. Check the browser console for details.`
             : "Connected successfully · All available progress data has been loaded.";
 
     } catch(error) {
@@ -994,7 +1334,6 @@ async function initialize() {
 
         renderRows("","Unable to load account data. Check the Supabase configuration and browser console.");
 
-        // Keep the tracker navigation usable when the connection fails.
         const requested = new URLSearchParams(window.location.search).get("section") || "study-time";
         renderSection(requested);
     }
@@ -1002,7 +1341,7 @@ async function initialize() {
 
 
 /* =====================================================
-   13. LOGOUT
+   15. LOGOUT
 ===================================================== */
 
 $("logout-btn").addEventListener("click",async () => {
@@ -1027,7 +1366,7 @@ $("logout-btn").addEventListener("click",async () => {
 
 
 /* =====================================================
-   14. START APPLICATION
+   16. START APPLICATION
 ===================================================== */
 
 initialize();
