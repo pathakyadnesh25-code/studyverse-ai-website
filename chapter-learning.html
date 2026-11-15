@@ -10,6 +10,7 @@
 
     <title>Chapter Learning | STUDYVERSE AI</title>
 
+    <!-- Chapter Learning Styles -->
     <link rel="stylesheet" href="./chapter-learning.css">
 
     <style>
@@ -97,17 +98,42 @@
         }
     </style>
 
+    <!-- ================================================
+         SUPABASE CLIENT
+         Must load before the STUDYVERSE AI scripts.
+    ================================================= -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- Load the central learning-progress system first. -->
+    <!-- ================================================
+         STUDENT ACTIVITY TRACKER
+         Tracks study sessions and activity events.
+    ================================================= -->
+
+    <script src="./student-activity-tracker.js" defer></script>
+
+    <!-- ================================================
+         CHAPTER LEARNING SYSTEM
+         Loads lessons, notes, formulas and PYQs.
+    ================================================= -->
+
+    <script src="./chapter-learning.js" defer></script>
+
+    <!-- ================================================
+         LEARNING PROGRESS SYSTEM
+         Maintains the existing student progress system.
+    ================================================= -->
+
     <script src="./learning-progress.js" defer></script>
 
-    <!-- Then load the chapter learning page. -->
-    <script src="./chapter-learning.js" defer></script>
 </head>
 
 <body>
+
+    <!-- HEADER -->
+
     <header class="learning-header">
+
         <a href="./index.html" class="brand">
             <span class="brand-icon">S</span>
             <span>STUDYVERSE <strong>AI</strong></span>
@@ -117,160 +143,340 @@
            class="back-button">
             ← Back to Dashboard
         </a>
+
     </header>
+
+
+    <!-- MAIN CONTENT -->
 
     <main class="learning-container">
 
+        <!-- BREADCRUMBS -->
+
         <div class="breadcrumbs">
+
             <a href="./index.html">Home</a>
+
             <span>/</span>
-            <span id="breadcrumb-exam">Examination</span>
+
+            <span id="breadcrumb-exam">
+                Examination
+            </span>
+
             <span>/</span>
-            <span id="breadcrumb-subject">Subject</span>
+
+            <span id="breadcrumb-subject">
+                Subject
+            </span>
+
         </div>
 
+
+        <!-- CHAPTER HERO -->
+
         <section class="chapter-hero">
+
             <div class="chapter-hero-content">
+
                 <div class="eyebrow">
                     STUDYVERSE AI · CHAPTER LEARNING
                 </div>
 
-                <h1 id="chapter-title">Loading chapter...</h1>
+                <h1 id="chapter-title">
+                    Loading chapter...
+                </h1>
 
                 <p id="chapter-description">
                     Your complete learning experience starts here.
                 </p>
 
                 <div class="chapter-meta">
-                    <span id="chapter-exam">Loading exam...</span>
-                    <span id="chapter-subject">Loading subject...</span>
-                    <span id="chapter-number">Chapter</span>
+
+                    <span id="chapter-exam">
+                        Loading exam...
+                    </span>
+
+                    <span id="chapter-subject">
+                        Loading subject...
+                    </span>
+
+                    <span id="chapter-number">
+                        Chapter
+                    </span>
+
                 </div>
+
             </div>
 
-            <div class="chapter-hero-icon">📚</div>
+            <div class="chapter-hero-icon">
+                📚
+            </div>
+
         </section>
+
+
+        <!-- PAGE STATUS -->
 
         <div id="page-message"
              class="page-message"
              role="status"
              aria-live="polite">
+
             Connecting to STUDYVERSE AI...
+
         </div>
 
+
+        <!-- STUDENT LEARNING PROGRESS -->
+
         <section class="progress-panel">
+
             <div>
+
                 <h2>Your learning progress</h2>
+
                 <p>
                     Track the lessons you complete in this browser.
                     Your activity can also be saved to your student account.
                 </p>
+
             </div>
 
-            <div class="progress-value" id="progress-value">0%</div>
+            <div class="progress-value" id="progress-value">
+                0%
+            </div>
 
             <div class="progress-track">
-                <div class="progress-fill" id="progress-fill"></div>
+
+                <div class="progress-fill"
+                     id="progress-fill">
+                </div>
+
             </div>
+
         </section>
 
-        <nav class="learning-tabs" aria-label="Chapter resources">
-            <button class="learning-tab active" data-tab="lessons" type="button">
+
+        <!-- CHAPTER RESOURCE TABS -->
+
+        <nav class="learning-tabs"
+             aria-label="Chapter resources">
+
+            <button class="learning-tab active"
+                    data-tab="lessons"
+                    type="button">
+
                 ▶ Video Lessons
+
             </button>
 
-            <button class="learning-tab" data-tab="notes" type="button">
+            <button class="learning-tab"
+                    data-tab="notes"
+                    type="button">
+
                 ▤ Study Notes
+
             </button>
 
-            <button class="learning-tab" data-tab="formulas" type="button">
+            <button class="learning-tab"
+                    data-tab="formulas"
+                    type="button">
+
                 ∑ Formulas
+
             </button>
 
-            <button class="learning-tab" data-tab="pyqs" type="button">
+            <button class="learning-tab"
+                    data-tab="pyqs"
+                    type="button">
+
                 ✎ PYQs
+
             </button>
+
         </nav>
 
-        <section class="learning-section active" data-section="lessons">
+
+        <!-- =========================================
+             VIDEO LESSONS
+        ========================================== -->
+
+        <section class="learning-section active"
+                 data-section="lessons">
+
             <div class="section-heading">
+
                 <div>
+
                     <h2>Video Lessons</h2>
-                    <p>Learn each concept step by step.</p>
+
+                    <p>
+                        Learn each concept step by step.
+                    </p>
+
                 </div>
 
-                <span class="resource-count" id="lesson-count">
+                <span class="resource-count"
+                      id="lesson-count">
+
                     0 lessons
+
                 </span>
+
             </div>
 
-            <div id="lesson-list" class="resource-grid">
-                <div class="loading-card">Loading lessons...</div>
+            <div id="lesson-list"
+                 class="resource-grid">
+
+                <div class="loading-card">
+                    Loading lessons...
+                </div>
+
             </div>
+
         </section>
 
-        <section class="learning-section" data-section="notes">
+
+        <!-- =========================================
+             STUDY NOTES
+        ========================================== -->
+
+        <section class="learning-section"
+                 data-section="notes">
+
             <div class="section-heading">
+
                 <div>
+
                     <h2>Study Notes</h2>
-                    <p>Read and revise your chapter concepts.</p>
+
+                    <p>
+                        Read and revise your chapter concepts.
+                    </p>
+
                 </div>
 
-                <span class="resource-count" id="notes-count">
+                <span class="resource-count"
+                      id="notes-count">
+
                     0 notes
+
                 </span>
+
             </div>
 
-            <div id="notes-list" class="resource-grid">
-                <div class="loading-card">Loading notes...</div>
+            <div id="notes-list"
+                 class="resource-grid">
+
+                <div class="loading-card">
+                    Loading notes...
+                </div>
+
             </div>
+
         </section>
 
-        <section class="learning-section" data-section="formulas">
+
+        <!-- =========================================
+             IMPORTANT FORMULAS
+        ========================================== -->
+
+        <section class="learning-section"
+                 data-section="formulas">
+
             <div class="section-heading">
+
                 <div>
+
                     <h2>Important Formulas</h2>
-                    <p>Quick revision of important concepts and formulas.</p>
+
+                    <p>
+                        Quick revision of important concepts and formulas.
+                    </p>
+
                 </div>
 
-                <span class="resource-count" id="formula-count">
+                <span class="resource-count"
+                      id="formula-count">
+
                     0 formulas
+
                 </span>
+
             </div>
 
-            <div id="formula-list" class="resource-grid">
-                <div class="loading-card">Loading formulas...</div>
+            <div id="formula-list"
+                 class="resource-grid">
+
+                <div class="loading-card">
+                    Loading formulas...
+                </div>
+
             </div>
+
         </section>
 
-        <section class="learning-section" data-section="pyqs">
+
+        <!-- =========================================
+             PREVIOUS YEAR QUESTIONS
+        ========================================== -->
+
+        <section class="learning-section"
+                 data-section="pyqs">
+
             <div class="section-heading">
+
                 <div>
+
                     <h2>Previous Year Questions</h2>
-                    <p>Practise questions relevant to this chapter.</p>
+
+                    <p>
+                        Practise questions relevant to this chapter.
+                    </p>
+
                 </div>
 
-                <span class="resource-count" id="pyq-count">
+                <span class="resource-count"
+                      id="pyq-count">
+
                     0 questions
+
                 </span>
+
             </div>
 
-            <div id="pyq-list" class="resource-grid">
-                <div class="loading-card">Loading questions...</div>
+            <div id="pyq-list"
+                 class="resource-grid">
+
+                <div class="loading-card">
+                    Loading questions...
+                </div>
+
             </div>
 
             <p class="security-note">
-                Select an option to record your PYQ attempt.
-                Correct-answer evaluation will be added when answer-key
-                data is connected.
+
+                Select an option and click Check Answer to record
+                your PYQ attempt and view the explanation.
+
             </p>
+
         </section>
 
+
+        <!-- FOOTER -->
+
         <footer class="learning-footer">
+
             <strong>STUDYVERSE AI</strong>
-            <p>Learn smarter. Practise better. Achieve more.</p>
+
+            <p>
+                Learn smarter. Practise better. Achieve more.
+            </p>
+
         </footer>
 
     </main>
+
 </body>
 </html>
