@@ -1,7 +1,6 @@
-
 /* =========================================================
    STUDYVERSE AI — CHAPTER LEARNING SYSTEM
-   Version 4.0
+   Version 4.1
 
    FEATURES
    1. Supabase chapter resources
@@ -671,7 +670,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             readButton.addEventListener("click", function () {
                 addLocalRecord("read_notes", note.id);
 
-                // Record activity in Supabase tracker.
                 recordActivityEvent({
                     eventType: "note_read",
                     entityType: "note",
@@ -714,18 +712,91 @@ document.addEventListener("DOMContentLoaded", async function () {
     // -----------------------------------------------------
 
     async function loadFormulas() {
-        const { data, error } = await db
-            .from("formulas")
-            .select(
-                "id, chapter_id, title, formula_text, explanation, is_published, created_at"
-            )
+        /*
+         * JEE Main formulas are stored in chapter_learning_formulas.
+         * Existing NEET content may still use the older formulas table.
+         * Try the new table first, then fall back to the legacy table.
+         */
+
+        let formulas = [];
+        let newTableError = null;
+
+        const newTableResult = await db
+            .from("chapter_learning_formulas")
+            .select(`
+                id,
+                chapter_id,
+                formula_name,
+                formula_text,
+                explanation,
+                sort_order,
+                is_published,
+                created_at
+            `)
             .eq("chapter_id", chapterId)
             .eq("is_published", true)
-            .order("title", { ascending: true });
+            .order("sort_order", { ascending: true });
 
-        if (error) throw error;
+        if (newTableResult.error) {
+            newTableError = newTableResult.error;
+            console.warn(
+                "STUDYVERSE AI: New formula table could not be read. Trying legacy formulas table.",
+                newTableResult.error
+            );
+        } else {
+            formulas = (newTableResult.data || []).map(function (formula) {
+                return {
+                    ...formula,
+                    title: formula.formula_name || "Important Formula"
+                };
+            });
+        }
 
-        const formulas = data || [];
+        // Backward compatibility for existing chapters using public.formulas.
+        if (formulas.length === 0) {
+            const legacyResult = await db
+                .from("formulas")
+                .select(`
+                    id,
+                    chapter_id,
+                    title,
+                    formula_text,
+                    explanation,
+                    is_published,
+                    created_at
+                `)
+                .eq("chapter_id", chapterId)
+                .eq("is_published", true)
+                .order("title", { ascending: true });
+
+            if (legacyResult.error) {
+                console.error(
+                    "STUDYVERSE AI: Both formula sources failed.",
+                    {
+                        chapterLearningFormulasError: newTableError,
+                        legacyFormulasError: legacyResult.error
+                    }
+                );
+
+                throw new Error(
+                    "Unable to load formulas. Check SELECT permissions for chapter_learning_formulas and formulas. " +
+                    legacyResult.error.message
+                );
+            }
+
+            formulas = legacyResult.data || [];
+        }
+
+        console.log(
+            "STUDYVERSE AI: Formulas loaded.",
+            {
+                chapterId: chapterId,
+                count: formulas.length,
+                source: newTableResult.error || (newTableResult.data || []).length === 0
+                    ? "formulas"
+                    : "chapter_learning_formulas"
+            }
+        );
 
         setCount(
             elements.formulaCount,
@@ -733,7 +804,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             "formula"
         );
 
-        if (!elements.formulas) return;
+        if (!elements.formulas) {
+            console.error(
+                'STUDYVERSE AI: Formula container "#formula-list" was not found in chapter.html.'
+            );
+            return;
+        }
 
         if (!formulas.length) {
             showEmpty(
@@ -764,7 +840,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 makeElement(
                     "h3",
                     "",
-                    formula.title || "Important Formula"
+                    formula.title || formula.formula_name || "Important Formula"
                 )
             );
 
@@ -807,7 +883,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             copyButton.addEventListener("click", async function () {
                 const copyText =
-                    (formula.title || "") +
+                    (formula.title || formula.formula_name || "") +
                     "\n" +
                     (formula.formula_text || "") +
                     "\n" +
@@ -847,13 +923,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             reviseButton.addEventListener("click", function () {
                 addLocalRecord("revised_formulas", formula.id);
 
-                // Record activity in Supabase tracker.
                 recordActivityEvent({
                     eventType: "formula_revised",
                     entityType: "formula",
                     entityId: formula.id,
                     eventData: {
-                        title: formula.title || null
+                        title: formula.title || formula.formula_name || null
                     }
                 });
 
@@ -890,7 +965,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 exam_year,
                 difficulty,
                 topic,
-                question_type
+                question_type,
+                source_name
             `)
             .eq("chapter_id", chapterId)
             .eq("is_published", true)
@@ -898,7 +974,20 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (error) throw error;
 
-        const questions = data || [];
+        const questions = (data || []).slice().sort(function (a, b) {
+            const numberA = Number(a.question_number);
+            const numberB = Number(b.question_number);
+
+            if (Number.isFinite(numberA) && Number.isFinite(numberB)) {
+                return numberA - numberB;
+            }
+
+            return String(a.question_number || "").localeCompare(
+                String(b.question_number || ""),
+                undefined,
+                { numeric: true }
+            );
+        });
 
         setCount(elements.pyqCount, questions.length, "question");
 
@@ -937,6 +1026,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             card.appendChild(
                 makeElement("h3", "", question.question_text)
             );
+
+            if (question.source_name) {
+                addTextContent(
+                    card,
+                    "Source: " + question.source_name
+                );
+            }
 
             if (question.topic) {
                 addTextContent(card, "Topic: " + question.topic);
@@ -1327,7 +1423,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         updateProgress();
 
         console.log(
-            "STUDYVERSE AI: Chapter Learning Version 4.0 initialized.",
+            "STUDYVERSE AI: Chapter Learning Version 4.1 initialized.",
             {
                 chapterId: chapterId,
                 failedSections: failedSections,
